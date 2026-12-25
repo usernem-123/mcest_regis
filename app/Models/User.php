@@ -13,6 +13,8 @@ use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property int $id
@@ -47,4 +49,42 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'two_factor_confirmed_at' => 'datetime',
         ];
     }
+    public function roles(): BelongsToMany
+{
+    return $this->belongsToMany(
+        Role::class,
+        'role_user',
+        'user_id',
+        'role_id',
+        'id',
+        'role_id'
+    );
 }
+
+public function systemLogs(): HasMany
+{
+    return $this->hasMany(SystemLog::class, 'user_id', 'id');
+}
+
+public function updatedSystemStatuses(): HasMany
+{
+    return $this->hasMany(SystemStatus::class, 'updated_by', 'id');
+}
+public function hasRole(string $role): bool
+{
+    return $this->roles()
+        ->where('role_name', $role)
+        ->exists();
+}
+
+public function hasPermissionTo(string $permission): bool
+{
+    return $this->roles()
+        ->whereHas('permissions', function ($query) use ($permission) {
+            $query->where('permission_name', $permission);
+        })
+        ->exists();
+}
+}
+
+
