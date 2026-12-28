@@ -8,6 +8,7 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use App\Models\SystemStatus;
+use Illuminate\Validation\Rule;
 
 
 class SuperAdminController extends Controller
@@ -15,7 +16,8 @@ class SuperAdminController extends Controller
     public function getStaff(){
         $staff = User::with('roles')
             ->latest()
-            ->pagitate(10);
+            ->paginate(10)
+            ->withQueryString();
         return Inertia::render('SuperAdmin/Staff/Index', [
             'staff' => $staff,
         ]);
@@ -43,7 +45,7 @@ class SuperAdminController extends Controller
             'email'=> [
                 'required',
                 'email',
-                'unique:users,email' . $user->id,
+                Rule::unique('users', 'email')->ignore($user->id),
             ],
         ]);
 

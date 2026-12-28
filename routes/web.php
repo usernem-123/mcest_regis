@@ -5,11 +5,18 @@ use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\SystemLogController;
 use PHPUnit\Event\Telemetry\System;
+use Inertia\Inertia;
 
 Route::get('/', function(){
     return response() -> json([
         'message' => "MSU MCEST REGISTRAR API is RUNNING",
     ]);
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', function () {
+        return Inertia::render('dashboard');
+    })->name('dashboard');
 });
 
 Route::middleware(['auth', 'permission:manage_staff'])
