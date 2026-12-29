@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use App\Models\SystemStatus;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use App\Models\Role;
 
 
 class SuperAdminController extends Controller
@@ -18,22 +21,39 @@ class SuperAdminController extends Controller
             ->latest()
             ->paginate(10)
             ->withQueryString();
+            
+        $roles = Role::orderBy('role_name')->get([
+            'role_id',
+            'role_name'
+        ]);
         return Inertia::render('SuperAdmin/Staff/Index', [
             'staff' => $staff,
+            'roles' => $roles
         ]);
     }
 
     public function storeStaff(Request $req){
         $validated = $req->validate([
-            'name' => ['required' , 'string' , 'max:255' ],
+            'first_name' => ['required' , 'string' , 'max:100'],
+            'middle_name' => [ 'nullable' , 'string' , 'max:100'],
+            'last_name' => ['required' , 'string' , 'max:100'],
             'email' => ['required' , 'email' , 'unique:users,email'],
-            'password' => ['required', Password::defaults()]
         ]);
+        
+        $fullName = trim(
+            $validated['first_name'] . ' ' . 
+            ($validated['middle_name'] ?? '') . ' ' .
+            $validated['last_name']
+        );
+        
+        $surname = Str::studly($validated['last_name']);
+        
+        $tempPassword = $surname . now()->format('Ymd');
 
         User::create([
-            'name' => $validated['name'],
+            'name' => $fullName,
             'email' => $validated['email'],
-            'password' => Hash::make($validated['password'])
+            'password' => Hash::make($tempPassword)
         ]);
 
         return back()->with('success' , 'Staff account created successfully');
@@ -54,10 +74,21 @@ class SuperAdminController extends Controller
         return back()->with('success', 'Staff updated successfully');
     }
 
-    public function deleteStaff(User $user){
+    public function deleteStaff(User $user)
+    {
+        if ($user->id === Auth::id()) {
+            return back()->with(
+                'error',
+                'You cannot delete your own account.'
+            );
+        }
+
         $user->delete();
 
-        return back()->with('success' , 'Staff deleted successfully');
+        return back()->with(
+            'success',
+            'Staff deleted successfully'
+        );
     }
     
     public function assignRole(Request $req, User $user){
@@ -73,7 +104,7 @@ class SuperAdminController extends Controller
         
         $user->roles()->sync($val['role_ids']);
         
-        return back()->with(['success', 'Role updated']);
+        return back()->with('success', 'Role updated');
     }
     
     
@@ -108,7 +139,7 @@ class SuperAdminController extends Controller
             ]
         );
         
-        return back()->with(['success', 'System status updated']);
+        return back()->with('success', 'System status updated');
     }
     
     
