@@ -148,7 +148,7 @@ export function AppSidebar() {
 
                                         <SidebarMenuSubItem>
                                             <SidebarMenuSubButton asChild>
-                                                <Link href="/student-records">
+                                                <Link href="/records/students">
                                                     <GraduationCap />
                                                     <span>Student Records</span>
                                                 </Link>

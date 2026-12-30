@@ -5,12 +5,11 @@ use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\SystemLogController;
 use PHPUnit\Event\Telemetry\System;
+use App\Http\Controllers\StudentController;
 use Inertia\Inertia;
 
 Route::get('/', function(){
-    return response() -> json([
-        'message' => "MSU MCEST REGISTRAR API is RUNNING",
-    ]);
+    return redirect('/login');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -47,4 +46,12 @@ Route::middleware(['auth', 'permission:view_logs'])
     ->controller(SystemLogController::class)
     ->group(function (){
         Route::get('/logs', 'index');
+    });
+    
+Route::middleware(['auth'])
+    ->prefix('records')
+    ->controller(StudentController::class)
+    ->group(function () {
+        Route::get('/students', 'fetchStudents');
+        Route::post('/students', 'createStudent');
     });
