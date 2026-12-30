@@ -52,6 +52,5 @@ Route::middleware(['auth'])
     ->prefix('records')
     ->controller(StudentController::class)
     ->group(function () {
-        Route::get('/students', 'fetchStudents');
-        Route::post('/students', 'createStudent');
+        Route::get('/students', 'index');
     });
